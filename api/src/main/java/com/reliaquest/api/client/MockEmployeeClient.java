@@ -36,14 +36,17 @@ public class MockEmployeeClient implements EmployeeClient {
 
     @Override
     public List<Employee> getAllEmployees() {
-        ServerResponse<List<Employee>> response = employeeRestClient.get().retrieve().body(EMPLOYEES_RESPONSE_TYPE);
+        ServerResponse<List<Employee>> response = executeWithRetry(
+                "getAllEmployees", () -> employeeRestClient.get().retrieve().body(EMPLOYEES_RESPONSE_TYPE));
         return Optional.ofNullable(response).map(ServerResponse::data).orElse(List.of());
     }
 
     @Override
     public Optional<Employee> getEmployeeById(String id) {
         try {
-            ServerResponse<Employee> response = employeeRestClient.get().uri("/{id}", id).retrieve().body(EMPLOYEE_RESPONSE_TYPE);
+            ServerResponse<Employee> response = executeWithRetry(
+                    "getEmployeeById",
+                    () -> employeeRestClient.get().uri("/{id}", id).retrieve().body(EMPLOYEE_RESPONSE_TYPE));
             return Optional.ofNullable(response).map(ServerResponse::data);
         } catch (HttpClientErrorException.NotFound ignored) {
             return Optional.empty();
@@ -52,7 +55,9 @@ public class MockEmployeeClient implements EmployeeClient {
 
     @Override
     public Employee createEmployee(CreateEmployeeRequest request) {
-        ServerResponse<Employee> response = employeeRestClient.post().body(request).retrieve().body(EMPLOYEE_RESPONSE_TYPE);
+        ServerResponse<Employee> response = executeWithRetry(
+                "createEmployee",
+                () -> employeeRestClient.post().body(request).retrieve().body(EMPLOYEE_RESPONSE_TYPE));
         Employee employee =
                 Optional.ofNullable(response).map(ServerResponse::data).orElse(null);
         if (employee == null) {
@@ -63,11 +68,11 @@ public class MockEmployeeClient implements EmployeeClient {
 
     @Override
     public boolean deleteEmployeeByName(String name) {
-        ServerResponse<Boolean> response = employeeRestClient
+        ServerResponse<Boolean> response = executeWithRetry("deleteEmployeeByName", () -> employeeRestClient
                 .method(HttpMethod.DELETE)
                 .body(new DeleteEmployeeRequest(name))
                 .retrieve()
-                .body(DELETE_RESPONSE_TYPE);
+                .body(DELETE_RESPONSE_TYPE));
         return Optional.ofNullable(response).map(ServerResponse::data).orElse(false);
     }
 
