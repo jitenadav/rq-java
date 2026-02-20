@@ -30,26 +30,26 @@ public class EmployeeController implements IEmployeeController<Employee, CreateE
 
     @Override
     public ResponseEntity<Employee> getEmployeeById(String id) {
-        return (ResponseEntity<Employee>) ResponseEntity.ok();
+        return ResponseEntity.ok(employeeService.getEmployeeById(id));
     }
 
     @Override
     public ResponseEntity<Integer> getHighestSalaryOfEmployees() {
-        return (ResponseEntity<Integer>) ResponseEntity.ok();
+        return ResponseEntity.ok(employeeService.getHighestSalaryOfEmployees());
     }
 
     @Override
     public ResponseEntity<List<String>> getTopTenHighestEarningEmployeeNames() {
-        return (ResponseEntity<List<String>>) ResponseEntity.ok();
+        return ResponseEntity.ok(employeeService.getTopTenHighestEarningEmployeeNames());
     }
 
     @Override
     public ResponseEntity<Employee> createEmployee(@RequestBody CreateEmployeeRequest employeeInput) {
-        return (ResponseEntity<Employee>) ResponseEntity.ok();
+        return ResponseEntity.ok(employeeService.createEmployee(employeeInput));
     }
 
     @Override
     public ResponseEntity<String> deleteEmployeeById(String id) {
-        return (ResponseEntity<String>) ResponseEntity.ok();
+        return ResponseEntity.ok(employeeService.deleteEmployeeById(id));
     }
 }
