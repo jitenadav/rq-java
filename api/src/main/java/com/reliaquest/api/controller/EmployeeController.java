@@ -3,27 +3,29 @@ package com.reliaquest.api.controller;
 import com.reliaquest.api.model.CreateEmployeeRequest;
 import com.reliaquest.api.model.Employee;
 import com.reliaquest.api.service.EmployeeService;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/employee")
 @RequiredArgsConstructor
 public class EmployeeController implements IEmployeeController<Employee, CreateEmployeeRequest> {
 
+    private final EmployeeService employeeService;
 
     @Override
     public ResponseEntity<List<Employee>> getAllEmployees() {
-        return (ResponseEntity<List<Employee>>) ResponseEntity.ok();
+        return ResponseEntity.ok(employeeService.getAllEmployees());
     }
 
     @Override
     public ResponseEntity<List<Employee>> getEmployeesByNameSearch(String searchString) {
-        return (ResponseEntity<List<Employee>>) ResponseEntity.ok();
+        return ResponseEntity.ok(employeeService.getEmployeesByNameSearch(searchString));
     }
 
     @Override
