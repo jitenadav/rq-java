@@ -8,12 +8,15 @@ import com.reliaquest.api.model.ServerResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
+import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 @Component
 @RequiredArgsConstructor
@@ -29,6 +32,7 @@ public class MockEmployeeClient implements EmployeeClient {
             new ParameterizedTypeReference<>() {
             };
     private final RestClient employeeRestClient;
+    private final RetryTemplate employeeRetryTemplate;
 
     @Override
     public List<Employee> getAllEmployees() {
@@ -65,5 +69,20 @@ public class MockEmployeeClient implements EmployeeClient {
                 .retrieve()
                 .body(DELETE_RESPONSE_TYPE);
         return Optional.ofNullable(response).map(ServerResponse::data).orElse(false);
+    }
+
+    private <T> T executeWithRetry(String operation, Supplier<T> supplier) {
+        try {
+            return employeeRetryTemplate.execute(retryContext -> supplier.get(), retryContext -> {
+                Throwable lastThrowable = retryContext.getLastThrowable();
+                if (lastThrowable instanceof RestClientException restClientException) {
+                    throw restClientException;
+                }
+                throw new DownstreamServiceException(
+                        "Failed to %s from mock employee API after retries.".formatted(operation), lastThrowable);
+            });
+        } catch (RestClientException ex) {
+            throw new DownstreamServiceException("Failed to " + operation + " from mock employee API.", ex);
+        }
     }
 }
